@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useSyncExternalStore } from 'react';
 import * as THREE from 'three';
 import { useTheme } from 'next-themes';
 
@@ -14,9 +14,15 @@ function checkWebGLSupport(): boolean {
   }
 }
 
+const emptySubscribe = () => () => {};
+
 export function DataNetworkScene() {
   const containerRef = useRef<HTMLDivElement>(null);
-  const [hasWebGL] = useState(checkWebGLSupport);
+  const hasWebGL = useSyncExternalStore(
+    emptySubscribe,
+    () => checkWebGLSupport(),
+    () => true
+  );
   const { resolvedTheme } = useTheme();
 
   useEffect(() => {

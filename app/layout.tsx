@@ -33,7 +33,45 @@ export const metadata: Metadata = {
 export default function RootLayout({children}: {children: React.ReactNode}) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="bg-slate-50 text-slate-900 dark:bg-[#070b14] dark:text-slate-100 antialiased selection:bg-cyan-500/20 selection:text-cyan-800 dark:selection:text-cyan-200 min-h-screen transition-colors duration-200">
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                try {
+                  if (typeof window !== 'undefined') {
+                    var _fetch = window.fetch ? window.fetch.bind(window) : undefined;
+                    try {
+                      Object.defineProperty(window, 'fetch', {
+                        get: function() { return _fetch; },
+                        set: function(fn) { _fetch = fn; },
+                        configurable: true,
+                        enumerable: true
+                      });
+                    } catch (e) {
+                      try {
+                        var proto = Object.getPrototypeOf(window);
+                        if (proto) {
+                          Object.defineProperty(proto, 'fetch', {
+                            get: function() { return _fetch; },
+                            set: function(fn) { _fetch = fn; },
+                            configurable: true,
+                            enumerable: true
+                          });
+                        }
+                      } catch (err) {}
+                    }
+                  }
+                } catch (_) {}
+              })();
+            `,
+          }}
+        />
+      </head>
+      <body
+        suppressHydrationWarning
+        className="bg-slate-50 text-slate-900 dark:bg-[#070b14] dark:text-slate-100 antialiased selection:bg-cyan-500/20 selection:text-cyan-800 dark:selection:text-cyan-200 min-h-screen transition-colors duration-200"
+      >
         <ThemeProvider attribute="class" defaultTheme="dark" enableSystem disableTransitionOnChange={false}>
           {children}
         </ThemeProvider>
