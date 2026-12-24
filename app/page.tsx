@@ -1,57 +1,43 @@
-'use client';
-
-import React, { useState } from 'react';
+import fs from 'fs';
+import path from 'path';
+import React from 'react';
 import { Navbar } from '@/components/Navbar';
 import { HeroSection } from '@/components/HeroSection';
-import { AboutSection } from '@/components/AboutSection';
-import { ExperienceSection } from '@/components/ExperienceSection';
-import { SkillsSection } from '@/components/SkillsSection';
+import { ToolMarquee } from '@/components/ToolMarquee';
 import { FeaturedCaseStudy } from '@/components/FeaturedCaseStudy';
-import { EducationCertifications } from '@/components/EducationCertifications';
-import { ContactSection } from '@/components/ContactSection';
+import { WhatIDoSection } from '@/components/WhatIDoSection';
+import { ExperienceSection } from '@/components/ExperienceSection';
+import { TrainingSection } from '@/components/TrainingSection';
+import { AboutSection } from '@/components/AboutSection';
+import { FaqSection } from '@/components/FaqSection';
 import { Footer } from '@/components/Footer';
-import { ResumeModal } from '@/components/ResumeModal';
 
 export default function HomePage() {
-  const [isResumeOpen, setIsResumeOpen] = useState(false);
+  const hasPhoto = fs.existsSync(path.join(process.cwd(), 'public', 'me.jpg'));
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-[#070b14] text-slate-900 dark:text-slate-100 flex flex-col selection:bg-cyan-500/20 selection:text-cyan-700 dark:selection:text-cyan-200 transition-colors duration-200">
-      {/* Sticky Navigation */}
-      <Navbar onOpenResume={() => setIsResumeOpen(true)} />
+    <div className="min-h-screen bg-[#081822] text-white">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-[10px] focus:bg-[#CFFD7A] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[#081822]"
+      >
+        Skip to content
+      </a>
 
-      {/* Main Content Sections strictly adhering to requested hierarchy */}
-      <main className="flex-1">
-        {/* 1. Hero */}
-        <HeroSection onOpenResume={() => setIsResumeOpen(true)} />
+      <Navbar />
 
-        {/* 2. About */}
-        <AboutSection />
-
-        {/* 3. Data Analyst Experience */}
-        <ExperienceSection />
-
-        {/* 4. Core Data Skills */}
-        <SkillsSection />
-
-        {/* 5. ADM DataFlow */}
+      <main id="main-content">
+        <HeroSection hasPhoto={hasPhoto} />
+        <ToolMarquee />
         <FeaturedCaseStudy />
-
-        {/* 6. Education & Relevant Training */}
-        <EducationCertifications />
-
-        {/* 7. Contact */}
-        <ContactSection onOpenResume={() => setIsResumeOpen(true)} />
+        <WhatIDoSection />
+        <ExperienceSection />
+        <TrainingSection />
+        <AboutSection hasPhoto={hasPhoto} />
+        <FaqSection />
       </main>
 
-      {/* Footer */}
       <Footer />
-
-      {/* Official Resume View / Print / PDF Modal */}
-      <ResumeModal
-        isOpen={isResumeOpen}
-        onClose={() => setIsResumeOpen(false)}
-      />
     </div>
   );
 }

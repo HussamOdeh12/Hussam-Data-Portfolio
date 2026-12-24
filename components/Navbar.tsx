@@ -1,192 +1,155 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { RESUME_DATA } from '@/lib/resume-data';
-import { ThemeToggle } from '@/components/ThemeToggle';
-import {
-  Menu,
-  X,
-  FileText,
-  Mail,
-} from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 
-interface NavbarProps {
-  onOpenResume: () => void;
-}
-
-const navItems = [
+const MENU_LINKS = [
   { label: 'Home', href: '#home', id: 'home' },
+  { label: 'Work', href: '#work', id: 'work' },
   { label: 'About', href: '#about', id: 'about' },
-  { label: 'Experience', href: '#experience', id: 'experience' },
-  { label: 'Skills', href: '#skills', id: 'skills' },
-  { label: 'ADM DataFlow', href: '#featured-project', id: 'featured-project', badge: 'Featured' },
-  { label: 'Education', href: '#education', id: 'education' },
-  { label: 'Contact', href: '#contact', id: 'contact' },
+  { label: 'FAQ', href: '#faq', id: 'faq' },
 ];
 
-export function Navbar({ onOpenResume }: NavbarProps) {
-  const [isScrolled, setIsScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState('home');
+export function Navbar() {
+  const [pastHero, setPastHero] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [activeId, setActiveId] = useState('home');
+  const toggleRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
+      const hero = document.getElementById('home');
+      const heroBottom = hero ? hero.offsetTop + hero.offsetHeight - 140 : 520;
+      setPastHero(window.scrollY > heroBottom);
 
-      const sections = navItems.map((item) => document.querySelector(item.href));
-      const scrollPos = window.scrollY + 200;
-
-      for (let i = sections.length - 1; i >= 0; i--) {
-        const el = sections[i] as HTMLElement | null;
+      const scrollPos = window.scrollY + 220;
+      let current = 'home';
+      for (let i = MENU_LINKS.length - 1; i >= 0; i--) {
+        const el = document.querySelector(MENU_LINKS[i].href) as HTMLElement | null;
         if (el && el.offsetTop <= scrollPos) {
-          setActiveSection(navItems[i].id);
+          current = MENU_LINKS[i].id;
           break;
         }
       }
+      setActiveId(current);
     };
 
     window.addEventListener('scroll', handleScroll, { passive: true });
+    handleScroll();
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape' && mobileOpen) {
+        setMobileOpen(false);
+        toggleRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileOpen]);
+
   return (
-    <header
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-        isScrolled
-          ? 'bg-white/90 dark:bg-[#070b14]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 py-3 shadow-sm dark:shadow-lg dark:shadow-black/20'
-          : 'bg-transparent py-4'
-      }`}
-    >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-        {/* Brand identity */}
+    <header className="fixed inset-x-0 top-5 z-50 flex flex-col items-center px-4 pointer-events-none">
+      {/* Desktop floating centered pill */}
+      <nav
+        aria-label="Primary"
+        className="pointer-events-auto hidden sm:inline-flex items-center gap-1 rounded-full border border-white/15 bg-[#162734]/75 p-1.5 backdrop-blur-xl"
+      >
+        {MENU_LINKS.map((item) => {
+          const isActive = activeId === item.id;
+          return (
+            <a
+              key={item.id}
+              href={item.href}
+              aria-current={isActive ? 'location' : undefined}
+              className={`whitespace-nowrap shrink-0 rounded-full px-4 py-2 text-sm font-medium transition-colors duration-150 ${
+                isActive
+                  ? 'bg-white/10 text-white'
+                  : 'text-white/75 hover:text-white'
+              }`}
+            >
+              {item.label}
+            </a>
+          );
+        })}
+
+        {pastHero && (
+          <a
+            href={`mailto:${RESUME_DATA.email}`}
+            id="nav-lets-talk-btn"
+            className="ml-1 whitespace-nowrap shrink-0 rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#081822] transition-opacity duration-150 hover:opacity-90"
+          >
+            Let&apos;s talk
+          </a>
+        )}
+      </nav>
+
+      {/* Mobile floating pill trigger */}
+      <div className="pointer-events-auto flex sm:hidden items-center gap-2 rounded-full border border-white/15 bg-[#162734]/80 px-4 py-2 backdrop-blur-xl">
         <a
           href="#home"
-          id="nav-brand-link"
-          className="flex items-center gap-2.5 group focus:outline-none"
+          className="whitespace-nowrap text-sm font-serif text-white"
         >
-          <div className="w-8 h-8 rounded-lg bg-cyan-50 dark:bg-cyan-500/10 border border-cyan-200 dark:border-cyan-500/30 flex items-center justify-center text-cyan-700 dark:text-cyan-400 font-mono font-bold text-sm">
-            HO
-          </div>
-          <div className="flex flex-col">
-            <span className="text-sm font-bold text-slate-900 dark:text-white tracking-tight group-hover:text-cyan-600 dark:group-hover:text-cyan-300 transition">
-              {RESUME_DATA.name}
-            </span>
-            <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400 tracking-wider uppercase">
-              Data & BI Specialist
-            </span>
-          </div>
+          {RESUME_DATA.name}
         </a>
-
-        {/* Desktop Navigation Links */}
-        <nav className="hidden lg:flex items-center gap-1">
-          {navItems.map((item) => {
-            const isActive = activeSection === item.id;
-            return (
-              <a
-                key={item.id}
-                href={item.href}
-                id={`nav-link-${item.id}`}
-                className={`relative px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
-                  isActive
-                    ? 'text-cyan-700 dark:text-cyan-400 bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-200 dark:border-cyan-500/30'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/50'
-                }`}
-              >
-                {item.label}
-                {item.badge && (
-                  <span className="ml-1.5 px-1.5 py-0.2 rounded-full text-[9px] font-mono bg-cyan-100 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-500/40">
-                    {item.badge}
-                  </span>
-                )}
-              </a>
-            );
-          })}
-        </nav>
-
-        {/* Right Action buttons */}
-        <div className="hidden sm:flex items-center gap-2">
-          {/* Theme Toggle Button */}
-          <ThemeToggle />
-
-          <button
-            onClick={onOpenResume}
-            id="nav-resume-button"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-xs font-medium text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition shadow-sm active:scale-95"
-          >
-            <FileText className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-            <span>Resume</span>
-          </button>
-
+        {pastHero && (
           <a
-            href="#contact"
-            id="nav-contact-button"
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white dark:bg-cyan-500 dark:hover:bg-cyan-400 dark:text-slate-950 text-xs font-semibold transition shadow-sm active:scale-95"
+            href={`mailto:${RESUME_DATA.email}`}
+            className="whitespace-nowrap rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#081822]"
           >
-            <span>Get in Touch</span>
+            Let&apos;s talk
           </a>
-        </div>
-
-        {/* Mobile menu trigger */}
-        <div className="lg:hidden flex items-center gap-2">
-          <ThemeToggle />
-          <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            id="mobile-menu-toggle"
-            aria-label="Toggle navigation menu"
-            className="p-2 rounded-lg bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300"
-          >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-          </button>
-        </div>
+        )}
+        <button
+          ref={toggleRef}
+          type="button"
+          id="mobile-menu-toggle"
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-pill-menu"
+          aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+          onClick={() => setMobileOpen((prev) => !prev)}
+          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-white hover:bg-white/10"
+        >
+          {mobileOpen ? (
+            <X className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <Menu className="h-4 w-4" aria-hidden="true" />
+          )}
+        </button>
       </div>
 
-      {/* Mobile Menu Drawer */}
-      {mobileMenuOpen && (
-        <div className="lg:hidden fixed inset-x-0 top-[56px] bg-white/95 dark:bg-[#070b14]/95 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800 p-6 shadow-2xl animate-in slide-in-from-top-2 duration-200">
-          <div className="flex flex-col gap-2">
-            {navItems.map((item) => (
-              <a
-                key={item.id}
-                href={item.href}
-                onClick={() => setMobileMenuOpen(false)}
-                className={`flex items-center justify-between px-4 py-2.5 rounded-xl text-sm font-medium transition ${
-                  activeSection === item.id
-                    ? 'text-cyan-700 dark:text-cyan-400 bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-200 dark:border-cyan-500/30'
-                    : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-900'
-                }`}
-              >
-                <span>{item.label}</span>
-                {item.badge && (
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-100 dark:bg-cyan-500/20 text-cyan-700 dark:text-cyan-300">
-                    {item.badge}
-                  </span>
-                )}
-              </a>
-            ))}
-
-            <div className="pt-4 mt-2 border-t border-slate-200 dark:border-slate-800 flex flex-col gap-2.5">
-              <button
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onOpenResume();
-                }}
-                className="w-full py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-slate-200 text-xs font-semibold flex items-center justify-center gap-2 border border-slate-200 dark:border-slate-700"
-              >
-                <FileText className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
-                <span>View / Download Resume</span>
-              </button>
-
-              <a
-                href="#contact"
-                onClick={() => setMobileMenuOpen(false)}
-                className="w-full py-2.5 rounded-xl bg-cyan-600 dark:bg-cyan-500 text-white dark:text-slate-950 text-xs font-semibold flex items-center justify-center gap-2"
-              >
-                <Mail className="w-4 h-4" />
-                <span>Contact Hussam</span>
-              </a>
-            </div>
-          </div>
-        </div>
+      {/* Mobile dropdown panel */}
+      {mobileOpen && (
+        <nav
+          id="mobile-pill-menu"
+          aria-label="Mobile navigation"
+          className="pointer-events-auto mt-3 flex w-full max-w-xs flex-col rounded-[24px] border border-white/15 bg-[#162734]/95 p-3 backdrop-blur-xl sm:hidden"
+        >
+          {MENU_LINKS.map((item) => (
+            <a
+              key={item.id}
+              href={item.href}
+              onClick={() => setMobileOpen(false)}
+              className={`rounded-[10px] px-4 py-2.5 text-sm font-medium transition-colors ${
+                activeId === item.id
+                  ? 'bg-white/10 text-white'
+                  : 'text-white/75 hover:bg-white/5 hover:text-white'
+              }`}
+            >
+              {item.label}
+            </a>
+          ))}
+          <a
+            href={`mailto:${RESUME_DATA.email}`}
+            onClick={() => setMobileOpen(false)}
+            className="mt-2 rounded-[10px] bg-white px-4 py-2.5 text-center text-sm font-semibold text-[#081822]"
+          >
+            Let&apos;s talk
+          </a>
+        </nav>
       )}
     </header>
   );

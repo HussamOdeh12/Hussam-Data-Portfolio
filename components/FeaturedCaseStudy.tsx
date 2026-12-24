@@ -1,199 +1,345 @@
 'use client';
 
-import React from 'react';
-import {
-  FileSpreadsheet,
-  Database,
-  ArrowDown,
-  ShieldCheck,
-  CheckCircle2,
-  Sparkles,
-  Layers,
-} from 'lucide-react';
+import React, { useState } from 'react';
+import { CheckCircle2, ChevronDown, ChevronRight, ChevronUp } from 'lucide-react';
+import { RESUME_DATA } from '@/lib/resume-data';
 
-export function FeaturedCaseStudy() {
-  const bulletPoints = [
-    'Developed an internal data application using Python and Streamlit to streamline structured Excel processing, data validation, SQL Server workflows, and reporting.',
-    'Implemented bilingual Arabic/English header normalization, schema checks, duplicate prevention, and data-reconciliation logic to support reliable processing.',
-    'Integrated SQL Server operations through SQLAlchemy and pyodbc to support CRM-related data workflows, workbook imports, and operational analysis.',
-    'Built reusable processing and report-export components to reduce repetitive manual work and improve consistency across recurring data tasks.',
-  ];
-
-  const technologies = [
-    'Python',
-    'Streamlit',
+const PROJECT_FLOWS: Record<string, string[]> = {
+  'adm-dataflow': [
+    'Excel workbook',
+    'Validate and preview',
     'SQL Server',
-    'SQLAlchemy',
-    'pyodbc',
-    'openpyxl',
+    'Reports',
+  ],
+  'adm-case-reports': [
+    'CRM file',
+    'Pre-save check',
+    'SQLite',
+    'Dashboard and Excel report',
+  ],
+};
+
+function DataFlowMockup() {
+  const rows = [
+    { id: 'SAMPLE-001', area: 'Permits', status: 'New', style: 'bg-[#2BAC72]/15 text-[#7AE6B3]' },
+    { id: 'SAMPLE-002', area: 'Inspections', status: 'Updated', style: 'bg-amber-400/15 text-amber-200' },
+    { id: 'SAMPLE-003', area: 'Maintenance', status: 'Unchanged', style: 'bg-white/10 text-white/75' },
+    { id: 'SAMPLE-004', area: 'Licensing', status: 'New', style: 'bg-[#2BAC72]/15 text-[#7AE6B3]' },
   ];
 
   return (
-    <section id="featured-project" className="py-20 border-t border-slate-200 dark:border-slate-800/80 relative">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Header Badge & Title */}
-        <div className="max-w-3xl space-y-3 mb-12">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-cyan-50 dark:bg-cyan-950/40 border border-cyan-200 dark:border-cyan-500/30 text-cyan-700 dark:text-cyan-400 font-mono text-xs font-semibold">
-            <span>FEATURED DATA APPLICATION</span>
+    <div className="flex h-full flex-col justify-between">
+      <div className="overflow-hidden rounded-[16px] border border-white/12 bg-[#07151D]">
+        {/* Window header */}
+        <div className="flex items-center justify-between border-b border-white/10 bg-[#0d1f2a] px-4 py-2.5">
+          <div className="flex items-center gap-1.5" aria-hidden="true">
+            <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+            <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+            <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
           </div>
-          <h2 className="text-3xl sm:text-5xl font-extrabold text-slate-900 dark:text-white tracking-tight">
-            ADM DataFlow
-          </h2>
-          <p className="text-lg sm:text-xl text-cyan-700 dark:text-cyan-400 font-medium">
-            Data Processing, Automation & Reporting Application
-          </p>
-          <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed pt-1">
-            An internal data application built with Python and Streamlit to support structured Excel processing, data validation, SQL Server workflows, reporting, and recurring data automation tasks.
-          </p>
+          <span className="text-xs font-medium text-white/70">
+            Import preview
+          </span>
+          <span className="text-[11px] tabular-nums text-[#CFFD7A]">
+            4 rows
+          </span>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-12">
-          {/* Left: Key Functional Highlights */}
-          <div className="lg:col-span-7 space-y-5">
-            <h3 className="text-xs font-mono uppercase tracking-widest text-slate-500 dark:text-slate-400 font-semibold mb-2">
-              Key Capabilities & Results
-            </h3>
-
-            <div className="space-y-3">
-              {bulletPoints.map((point, idx) => (
-                <div
-                  key={idx}
-                  className="p-4 rounded-xl bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800/90 shadow-sm flex items-start gap-3.5"
-                >
-                  <div className="w-6 h-6 rounded-lg bg-cyan-50 dark:bg-cyan-950/60 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0 mt-0.5 font-mono text-xs font-bold">
-                    {idx + 1}
-                  </div>
-                  <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
-                    {point}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            {/* AI-Assisted Tooling context note */}
-            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800/80 flex items-center gap-3">
-              <Sparkles className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
-              <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
-                AI-assisted tools were used to support development, debugging, testing, and iterative improvement.
-              </p>
-            </div>
+        {/* Summary row */}
+        <div className="grid grid-cols-3 gap-2 border-b border-white/10 px-4 py-3 text-center text-xs tabular-nums">
+          <div className="rounded-[8px] bg-[#2BAC72]/12 py-2">
+            <div className="font-semibold text-[#7AE6B3]">2</div>
+            <div className="text-[11px] text-white/65">New</div>
           </div>
+          <div className="rounded-[8px] bg-amber-400/12 py-2">
+            <div className="font-semibold text-amber-200">1</div>
+            <div className="text-[11px] text-white/65">Updated</div>
+          </div>
+          <div className="rounded-[8px] bg-white/[0.06] py-2">
+            <div className="font-semibold text-white/85">1</div>
+            <div className="text-[11px] text-white/65">Unchanged</div>
+          </div>
+        </div>
 
-          {/* Right: 3-Stage Data Flow */}
-          <div className="lg:col-span-5">
-            <div className="p-6 rounded-2xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/90 shadow-sm dark:shadow-xl">
-              <div className="flex items-center justify-between pb-4 border-b border-slate-100 dark:border-slate-800/80 mb-5">
-                <div className="flex items-center gap-2">
-                  <div className="w-2.5 h-2.5 rounded-full bg-cyan-500" />
-                  <span className="font-mono text-xs font-semibold text-slate-900 dark:text-white">
-                    Data Processing Pipeline
-                  </span>
-                </div>
-                <span className="text-[10px] font-mono text-slate-500 dark:text-slate-400">
-                  3-Stage Flow
+        {/* Table rows */}
+        <div className="p-3 sm:p-4">
+          <div className="grid grid-cols-[1.2fr_1fr_auto] gap-2 border-b border-white/10 pb-2 text-[11px] font-medium text-white/55">
+            <span>Case ID</span>
+            <span>Area</span>
+            <span className="text-right">Status</span>
+          </div>
+          <div className="divide-y divide-white/[0.07]">
+            {rows.map((row) => (
+              <div
+                key={row.id}
+                className="grid grid-cols-[1.2fr_1fr_auto] items-center gap-2 py-2.5 text-[11px] sm:text-xs"
+              >
+                <span className="min-w-0 truncate tabular-nums font-medium text-white/90">
+                  {row.id}
+                </span>
+                <span className="min-w-0 truncate text-white/70">{row.area}</span>
+                <span
+                  className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${row.style}`}
+                >
+                  {row.status}
                 </span>
               </div>
+            ))}
+          </div>
+        </div>
+      </div>
+      <p className="mt-3 text-center text-xs text-white/60">
+        Sample data for illustration
+      </p>
+    </div>
+  );
+}
 
-              {/* 3 Stages Flow */}
-              <div className="space-y-3 relative">
-                {/* Stage 1 */}
-                <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800/80 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-lg bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
-                      <FileSpreadsheet className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <div className="text-xs font-mono text-emerald-700 dark:text-emerald-400 font-semibold uppercase">
-                        Stage 01
-                      </div>
-                      <div className="text-sm font-bold text-slate-900 dark:text-white">
-                        Excel & Data Sources
-                      </div>
-                    </div>
-                  </div>
-                  <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                    Ingestion
-                  </span>
-                </div>
+function CaseReportsMockup() {
+  const areas = [
+    { en: 'Permits', ar: 'التصاريح', pct: 78, count: 42 },
+    { en: 'Inspections', ar: 'التفتيش', pct: 56, count: 29 },
+    { en: 'Maintenance', ar: 'الصيانة', pct: 40, count: 18 },
+  ];
 
-                {/* Arrow indicator */}
-                <div className="flex justify-center">
-                  <div className="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-cyan-600 dark:text-cyan-400 shadow-sm">
-                    <ArrowDown className="w-3.5 h-3.5 animate-bounce" style={{ animationDuration: '2.5s' }} />
-                  </div>
-                </div>
+  return (
+    <div className="flex h-full flex-col justify-between">
+      <div className="overflow-hidden rounded-[16px] border border-white/12 bg-[#07151D]">
+        {/* Window header */}
+        <div className="flex items-center justify-between border-b border-white/10 bg-[#0d1f2a] px-4 py-2.5">
+          <div className="flex items-center gap-1.5" aria-hidden="true">
+            <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+            <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+            <span className="h-2.5 w-2.5 rounded-full bg-white/20" />
+          </div>
+          <span className="text-xs font-medium text-white/70">
+            Case dashboard ·{' '}
+            <span lang="ar" dir="rtl">
+              لوحة الحالات
+            </span>
+          </span>
+          <span className="rounded bg-white/10 px-1.5 py-0.5 text-[10px] text-white/80">
+            EN / AR
+          </span>
+        </div>
 
-                {/* Stage 2 */}
-                <div className="p-4 rounded-xl bg-cyan-50/50 dark:bg-cyan-950/30 border border-cyan-200 dark:border-cyan-500/30 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-lg bg-cyan-100 dark:bg-cyan-950/60 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0">
-                      <ShieldCheck className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <div className="text-xs font-mono text-cyan-700 dark:text-cyan-400 font-semibold uppercase">
-                        Stage 02
-                      </div>
-                      <div className="text-sm font-bold text-slate-900 dark:text-white">
-                        Validation & Quality Checks
-                      </div>
-                    </div>
-                  </div>
-                  <span className="text-[11px] font-mono text-cyan-700 dark:text-cyan-300 font-semibold">
-                    Automated
-                  </span>
-                </div>
-
-                {/* Arrow indicator */}
-                <div className="flex justify-center">
-                  <div className="w-6 h-6 rounded-full bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-cyan-600 dark:text-cyan-400 shadow-sm">
-                    <ArrowDown className="w-3.5 h-3.5 animate-bounce" style={{ animationDuration: '2.5s' }} />
-                  </div>
-                </div>
-
-                {/* Stage 3 */}
-                <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800/80 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-lg bg-blue-100 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
-                      <Database className="w-5 h-5" />
-                    </div>
-                    <div>
-                      <div className="text-xs font-mono text-blue-700 dark:text-blue-400 font-semibold uppercase">
-                        Stage 03
-                      </div>
-                      <div className="text-sm font-bold text-slate-900 dark:text-white">
-                        SQL Server / Reporting
-                      </div>
-                    </div>
-                  </div>
-                  <span className="text-[11px] font-mono text-slate-500 dark:text-slate-400">
-                    Integration
-                  </span>
-                </div>
-              </div>
-
-              <div className="mt-5 pt-4 border-t border-slate-100 dark:border-slate-800/80 text-[11px] text-slate-500 dark:text-slate-400 text-center font-mono">
-                Bilingual header normalization, duplicate detection & database sync
-              </div>
+        {/* KPI tiles */}
+        <div className="grid grid-cols-3 gap-2 border-b border-white/10 px-4 py-3 text-xs tabular-nums">
+          <div className="rounded-[8px] border border-white/[0.08] bg-[#162734]/70 p-2.5">
+            <div className="text-[10px] text-white/60">Cases</div>
+            <div className="mt-1 text-base font-semibold text-white">89</div>
+          </div>
+          <div className="rounded-[8px] border border-white/[0.08] bg-[#162734]/70 p-2.5">
+            <div className="text-[10px] text-white/60">On SLA</div>
+            <div className="mt-1 text-base font-semibold text-[#CFFD7A]">
+              76%
+            </div>
+          </div>
+          <div className="rounded-[8px] border border-white/[0.08] bg-[#162734]/70 p-2.5">
+            <div className="text-[10px] text-white/60">Recurring</div>
+            <div className="mt-1 text-base font-semibold text-[#7AE6B3]">
+              11
             </div>
           </div>
         </div>
 
-        {/* Technologies Strip */}
-        <div className="p-5 rounded-2xl bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800/90 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-2 text-xs font-mono text-slate-500 dark:text-slate-400 uppercase font-semibold">
-            <Layers className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
-            <span>Technology Stack:</span>
+        {/* Service area bars */}
+        <div className="space-y-3 p-4">
+          <div className="flex items-center justify-between text-[11px] font-medium text-white/60">
+            <span>Service areas</span>
+            <span lang="ar" dir="rtl">
+              مناطق الخدمة
+            </span>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            {technologies.map((tech) => (
-              <span
-                key={tech}
-                className="px-3 py-1 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-cyan-300 text-xs font-mono font-medium"
+          {areas.map((area) => (
+            <div key={area.en} className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="text-white/85">
+                  {area.en}{' '}
+                  <span lang="ar" dir="rtl" className="text-white/55">
+                    ({area.ar})
+                  </span>
+                </span>
+                <span className="tabular-nums text-white/75">{area.count}</span>
+              </div>
+              <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+                <div
+                  className="h-full rounded-full bg-[#2BAC72]"
+                  style={{ width: `${area.pct}%` }}
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+      <p className="mt-3 text-center text-xs text-white/60">
+        Sample data for illustration
+      </p>
+    </div>
+  );
+}
+
+export function FeaturedCaseStudy() {
+  const [expandedCards, setExpandedCards] = useState<Record<string, boolean>>({});
+  const anyExpanded = Object.values(expandedCards).some(Boolean);
+
+  const toggleCard = (id: string) => {
+    setExpandedCards((prev) => ({
+      ...prev,
+      [id]: !prev[id],
+    }));
+  };
+
+  return (
+    <section
+      id="work"
+      aria-labelledby="work-heading"
+      className="px-4 py-20 sm:px-6 lg:py-28"
+    >
+      <div className="mx-auto max-w-6xl">
+        {/* Section Header: lime uppercase label, centered serif heading, grey subtitle */}
+        <div className="mx-auto mb-14 max-w-2xl text-center">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#CFFD7A]">
+            Selected work
+          </p>
+          <h2
+            id="work-heading"
+            className="mt-3 font-serif text-[32px] font-normal leading-[1.1] tracking-tight text-white sm:text-[48px]"
+          >
+            Featured Projects
+          </h2>
+          <p className="mt-4 text-base leading-relaxed text-white/75">
+            {RESUME_DATA.sections.projects.subtitle}
+          </p>
+        </div>
+
+        {/* Sticky stacking project cards on desktop; normal stack on mobile */}
+        <div className="space-y-8 lg:space-y-12">
+          {RESUME_DATA.projects.map((project, idx) => {
+            const isExpanded = !!expandedCards[project.id];
+            const flowSteps = PROJECT_FLOWS[project.id] ?? [];
+            const stickyTop = idx === 0 ? 'lg:top-24' : 'lg:top-28';
+
+            return (
+              <article
+                key={project.id}
+                id={project.id}
+                className={`project-card-surface noise-surface sticky-project-card rounded-[24px] border border-white/12 p-6 sm:p-8 lg:p-10 ${
+                  !anyExpanded ? `lg:sticky ${stickyTop}` : 'relative'
+                }`}
+                style={{ zIndex: idx + 1 }}
               >
-                {tech}
-              </span>
-            ))}
-          </div>
+                <div className="relative z-10 grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12 lg:gap-10">
+                  {/* Left column: details */}
+                  <div className="flex flex-col justify-between lg:col-span-6">
+                    <div>
+                      <p className="text-xs font-medium tracking-wide text-[#CFFD7A]/90">
+                        {project.stack.join(' · ')}
+                      </p>
+
+                      <h3 className="mt-3 font-serif text-3xl font-normal leading-tight text-white sm:text-4xl">
+                        {project.title}
+                      </h3>
+
+                      <p className="mt-2 text-base leading-relaxed text-white/75">
+                        {project.subtitle}
+                      </p>
+
+                      <hr className="my-6 border-white/12" />
+
+                      <ul className="space-y-3">
+                        {project.bulletPoints.map((bullet) => (
+                          <li
+                            key={bullet}
+                            className="flex items-start gap-3 text-sm leading-relaxed text-white/85 sm:text-[15px]"
+                          >
+                            <CheckCircle2
+                              aria-hidden="true"
+                              className="mt-0.5 h-5 w-5 shrink-0 text-[#2BAC72]"
+                            />
+                            <span>{bullet}</span>
+                          </li>
+                        ))}
+                      </ul>
+
+                      <p className="mt-5 text-xs text-white/60">
+                        {project.note}
+                      </p>
+                    </div>
+
+                    <div className="mt-7">
+                      <button
+                        type="button"
+                        aria-expanded={isExpanded}
+                        aria-controls={`${project.id}-details`}
+                        onClick={() => toggleCard(project.id)}
+                        className="inline-flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-[10px] bg-white px-5 py-2.5 text-sm font-semibold text-[#081822] transition-opacity duration-150 hover:opacity-90"
+                      >
+                        <span>{isExpanded ? 'Hide details' : 'View details'}</span>
+                        {isExpanded ? (
+                          <ChevronUp className="h-4 w-4" aria-hidden="true" />
+                        ) : (
+                          <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                        )}
+                      </button>
+                    </div>
+                  </div>
+
+                  {/* Right column: original HTML/CSS mockup */}
+                  <div className="lg:col-span-6">
+                    {project.id === 'adm-dataflow' ? (
+                      <DataFlowMockup />
+                    ) : (
+                      <CaseReportsMockup />
+                    )}
+                  </div>
+                </div>
+
+                {/* Expandable details panel: full stack + step flow */}
+                {isExpanded && (
+                  <div
+                    id={`${project.id}-details`}
+                    className="relative z-10 mt-8 border-t border-white/12 pt-6"
+                  >
+                    <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
+                      <div className="md:col-span-5">
+                        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#CFFD7A]">
+                          Full stack
+                        </p>
+                        <p className="mt-2 text-sm leading-relaxed text-white/85">
+                          {project.stack.join(', ')}
+                        </p>
+                      </div>
+
+                      <div className="md:col-span-7">
+                        <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[#CFFD7A]">
+                          Step flow
+                        </p>
+                        <ol className="mt-3 flex flex-wrap items-center gap-2 text-sm text-white">
+                          {flowSteps.map((step, sIdx) => (
+                            <li
+                              key={step}
+                              className="inline-flex items-center gap-2"
+                            >
+                              <span className="rounded-[10px] border border-white/15 bg-[#07151D] px-3 py-1.5 text-xs font-medium sm:text-sm">
+                                {step}
+                              </span>
+                              {sIdx < flowSteps.length - 1 && (
+                                <ChevronRight
+                                  aria-hidden="true"
+                                  className="h-4 w-4 text-[#CFFD7A]"
+                                />
+                              )}
+                            </li>
+                          ))}
+                        </ol>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>

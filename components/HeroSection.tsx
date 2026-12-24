@@ -1,160 +1,122 @@
-'use client';
-
 import React from 'react';
+import Image from 'next/image';
+import { Sparkle } from 'lucide-react';
 import { RESUME_DATA } from '@/lib/resume-data';
-import { DataNetworkScene } from './DataNetworkScene';
-import {
-  FileText,
-  Mail,
-  ArrowRight,
-  Linkedin,
-  Github,
-  Phone,
-  Layers,
-  Database,
-  Briefcase,
-} from 'lucide-react';
 
 interface HeroSectionProps {
-  onOpenResume: () => void;
+  hasPhoto: boolean;
 }
 
-export function HeroSection({ onOpenResume }: HeroSectionProps) {
+export function HeroSection({ hasPhoto }: HeroSectionProps) {
+  const firstSentence = `${RESUME_DATA.summary.split('. ')[0]}.`;
+
   return (
-    <section id="home" className="relative pt-28 pb-16 lg:pt-36 lg:pb-24 overflow-hidden">
-      {/* Background Ambient Spotlights */}
-      <div className="absolute inset-0 pointer-events-none">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[900px] h-[450px] bg-cyan-500/[0.08] dark:bg-cyan-500/[0.06] blur-[130px] rounded-full" />
-        <div className="absolute top-1/4 right-0 w-[400px] h-[400px] bg-blue-600/[0.05] dark:bg-blue-600/[0.05] blur-[120px] rounded-full" />
+    <section
+      id="home"
+      className="relative flex min-h-[82vh] items-center justify-center overflow-hidden px-4 pt-32 pb-20 sm:px-6 lg:pt-36 lg:pb-24"
+    >
+      {/* Faint concentric circles */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 flex items-center justify-center"
+      >
+        <div className="h-[340px] w-[340px] rounded-full border border-white/[0.05] sm:h-[460px] sm:w-[460px]" />
+        <div className="absolute h-[500px] w-[500px] rounded-full border border-white/[0.045] sm:h-[680px] sm:w-[680px]" />
+        <div className="absolute h-[680px] w-[680px] rounded-full border border-white/[0.035] sm:h-[920px] sm:w-[920px]" />
+        <div className="absolute h-[860px] w-[860px] rounded-full border border-white/[0.025] sm:h-[1180px] sm:w-[1180px]" />
+
+        {/* Small green dots */}
+        <span className="absolute left-[14%] top-[28%] h-1.5 w-1.5 rounded-full bg-[#2BAC72]/70" />
+        <span className="absolute right-[18%] top-[24%] h-2 w-2 rounded-full bg-[#2BAC72]/55" />
+        <span className="absolute left-[22%] bottom-[26%] h-2 w-2 rounded-full bg-[#2BAC72]/45" />
+        <span className="absolute right-[14%] bottom-[30%] h-1.5 w-1.5 rounded-full bg-[#2BAC72]/65" />
+
+        {/* Four-point sparkles */}
+        <Sparkle
+          className="absolute left-[19%] top-[38%] h-4 w-4 text-[#CFFD7A]/45"
+          strokeWidth={1.5}
+        />
+        <Sparkle
+          className="absolute right-[22%] top-[35%] h-3.5 w-3.5 text-[#2BAC72]/60"
+          strokeWidth={1.5}
+        />
+        <Sparkle
+          className="absolute right-[26%] bottom-[22%] h-4 w-4 text-[#CFFD7A]/35"
+          strokeWidth={1.5}
+        />
+        <Sparkle
+          className="absolute left-[28%] bottom-[19%] h-3 w-3 text-[#2BAC72]/50"
+          strokeWidth={1.5}
+        />
       </div>
 
-      <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
-          {/* Left Column: Personal positioning & CTAs */}
-          <div className="lg:col-span-7 space-y-6">
-            {/* Location & Professional Badge */}
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white dark:bg-slate-900/90 border border-slate-200 dark:border-slate-800 text-xs text-slate-700 dark:text-slate-300 shadow-sm backdrop-blur-md">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500" />
-              </span>
-              <span className="font-medium text-slate-900 dark:text-slate-200">{RESUME_DATA.location}</span>
-              <span className="text-slate-400 dark:text-slate-600">•</span>
-              <span className="text-cyan-700 dark:text-cyan-400 font-medium">Abu Dhabi Municipality</span>
+      {/* Centered Content */}
+      <div className="relative z-10 mx-auto flex max-w-3xl flex-col items-center text-center">
+        {/* Round photo or HO initials circle */}
+        <div className="mb-6">
+          {hasPhoto ? (
+            <div className="relative h-24 w-24 overflow-hidden rounded-full border border-white/20 bg-[#162734] sm:h-28 sm:w-28">
+              <Image
+                src="/me.jpg"
+                alt={RESUME_DATA.name}
+                fill
+                sizes="112px"
+                priority
+                referrerPolicy="no-referrer"
+                className="object-cover"
+              />
             </div>
-
-            {/* Name & Positioning */}
-            <div>
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 dark:text-white tracking-tight leading-[1.1]">
-                {RESUME_DATA.name}
-              </h1>
-              <p className="mt-3 text-lg sm:text-xl font-semibold text-cyan-600 dark:text-transparent dark:bg-clip-text dark:bg-gradient-to-r dark:from-cyan-400 dark:via-sky-300 dark:to-blue-400 leading-snug">
-                {RESUME_DATA.primaryTitle}
-              </p>
+          ) : (
+            <div
+              aria-label={RESUME_DATA.name}
+              className="flex h-24 w-24 items-center justify-center rounded-full border border-white/20 bg-[#162734] font-serif text-3xl text-[#CFFD7A] sm:h-28 sm:w-28 sm:text-4xl"
+            >
+              {RESUME_DATA.initials}
             </div>
+          )}
+        </div>
 
-            {/* Concise Value Statement */}
-            <p className="text-slate-600 dark:text-slate-300 text-sm sm:text-base leading-relaxed max-w-2xl">
-              Transforming operational data into reliable reporting, clear insights, and automated workflows using Power BI, SQL Server, Excel, and Python.
-            </p>
+        {/* Availability Badge */}
+        <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#162734]/80 px-4 py-1.5 text-xs font-medium text-white/90 sm:text-sm">
+          <span
+            aria-hidden="true"
+            className="h-2 w-2 rounded-full bg-[#2BAC72]"
+          />
+          <span>Open to Data Analyst and BI roles</span>
+        </div>
 
-            {/* CTAs */}
-            <div className="flex flex-wrap items-center gap-3 pt-2">
-              <a
-                href="#experience"
-                id="hero-cta-experience"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-white dark:bg-cyan-500 dark:hover:bg-cyan-400 dark:text-slate-950 font-semibold text-xs sm:text-sm transition-all shadow-md shadow-cyan-500/20 active:scale-95"
-              >
-                <Briefcase className="w-4 h-4" />
-                <span>View Experience</span>
-              </a>
+        {/* Serif h1 */}
+        <h1 className="font-serif text-[clamp(2.75rem,7vw,5rem)] font-normal leading-[1.05] tracking-tight text-white">
+          {RESUME_DATA.name}
+        </h1>
 
-              <a
-                href="#featured-project"
-                id="hero-cta-adm-dataflow"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 border border-slate-300 dark:bg-slate-800/90 dark:hover:bg-slate-700/90 dark:text-slate-100 dark:border-slate-700/80 font-medium text-xs sm:text-sm transition-all shadow-sm active:scale-95"
-              >
-                <Database className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
-                <span>View ADM DataFlow</span>
-              </a>
+        {/* Headline */}
+        <p className="mt-4 text-base font-medium text-[#CFFD7A] sm:text-lg">
+          {RESUME_DATA.headline}
+        </p>
 
-              <button
-                onClick={onOpenResume}
-                id="hero-cta-resume"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 dark:bg-slate-800/60 dark:hover:bg-slate-800 dark:text-slate-200 dark:border-slate-700 font-medium text-xs sm:text-sm transition-all shadow-sm active:scale-95"
-              >
-                <FileText className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
-                <span>Download Resume</span>
-              </button>
+        {/* First sentence of summary */}
+        <p className="mt-4 max-w-[60ch] text-base leading-relaxed text-white/75 sm:text-lg">
+          {firstSentence}
+        </p>
 
-              <a
-                href="#contact"
-                id="hero-cta-contact"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-slate-700 hover:text-slate-950 hover:bg-slate-100 dark:text-slate-300 dark:hover:text-white dark:hover:bg-slate-800/50 text-xs sm:text-sm font-medium transition"
-              >
-                <Mail className="w-4 h-4" />
-                <span>Contact Me</span>
-              </a>
-            </div>
-
-            {/* Verified Contact & Social Links */}
-            <div className="pt-5 border-t border-slate-200 dark:border-slate-800/80 flex flex-wrap items-center gap-y-3 gap-x-5 text-xs text-slate-600 dark:text-slate-400">
-              <a
-                href={`mailto:${RESUME_DATA.email}`}
-                className="flex items-center gap-1.5 hover:text-cyan-600 dark:hover:text-cyan-400 transition"
-              >
-                <Mail className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-500" />
-                <span>{RESUME_DATA.email}</span>
-              </a>
-
-              <a
-                href={`tel:${RESUME_DATA.phone.replace(/\s+/g, '')}`}
-                className="flex items-center gap-1.5 hover:text-cyan-600 dark:hover:text-cyan-400 transition"
-              >
-                <Phone className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-500" />
-                <span>{RESUME_DATA.phone}</span>
-              </a>
-
-              <a
-                href={RESUME_DATA.linkedin}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center gap-1.5 hover:text-cyan-600 dark:hover:text-cyan-400 transition"
-              >
-                <Linkedin className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-500" />
-                <span>linkedin.com/in/{RESUME_DATA.linkedinHandle}</span>
-              </a>
-
-              <a
-                href={RESUME_DATA.github}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center gap-1.5 hover:text-cyan-600 dark:hover:text-cyan-400 transition"
-              >
-                <Github className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-500" />
-                <span>github.com/{RESUME_DATA.githubHandle}</span>
-              </a>
-            </div>
-          </div>
-
-          {/* Right Column: 3D Data Sphere Visualizer */}
-          <div className="lg:col-span-5 relative flex flex-col items-center justify-center">
-            <div className="relative w-full rounded-2xl border border-slate-200 dark:border-slate-800/80 bg-white/70 dark:bg-slate-900/40 backdrop-blur-md overflow-hidden shadow-xl dark:shadow-2xl">
-              {/* Header label */}
-              <div className="flex items-center justify-between px-4 py-2.5 border-b border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950/60 text-xs">
-                <span className="text-slate-600 dark:text-slate-400 flex items-center gap-1.5 font-medium">
-                  <Layers className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-                  Data Analytics & Modeling
-                </span>
-                <span className="text-[10px] text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded border border-emerald-300 dark:border-emerald-500/30 font-medium">
-                  Interactive
-                </span>
-              </div>
-
-              {/* 3D Scene */}
-              <DataNetworkScene />
-            </div>
-          </div>
+        {/* CTAs */}
+        <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <a
+            href={`mailto:${RESUME_DATA.email}`}
+            id="hero-lets-talk"
+            className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-[10px] bg-white px-6 py-2.5 text-sm font-semibold text-[#081822] transition-opacity duration-150 hover:opacity-90"
+          >
+            Let&apos;s talk
+          </a>
+          <a
+            href={RESUME_DATA.resumePdfUrl}
+            download
+            id="hero-download-resume"
+            className="inline-flex min-h-[44px] items-center justify-center whitespace-nowrap rounded-[10px] border border-white/25 bg-transparent px-6 py-2.5 text-sm font-semibold text-white transition-colors duration-150 hover:border-white/50 hover:bg-white/5"
+          >
+            Download resume
+          </a>
         </div>
       </div>
     </section>
