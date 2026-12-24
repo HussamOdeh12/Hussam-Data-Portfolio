@@ -580,6 +580,8 @@ export const RESUME_DATA: ResumeData = {
       title: 'Full-Stack JavaScript Upskilling Program',
       issuer: 'Aspire EPIC Academy',
       period: 'Mar 2023 - Jul 2023',
+      certificateUrl: '/assets/aistudio/Hussam_Aspire_ae408375.pdf',
+      certificateLabel: 'Certificate',
     },
     {
       title: 'Web Development & Design Course (40 hours)',
